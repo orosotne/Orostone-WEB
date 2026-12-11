@@ -238,8 +238,8 @@ function mapProductTypeToCategory(productType: string): ProductCategory {
 export function shopifyProductToShopProduct(product: ShopifyProduct): ShopProduct {
   const sampleKeyword = SAMPLE_VARIANT_KEYWORD.toLowerCase();
   const allVariants = product.variants.edges.map(({ node }) => node);
+  // A "Vzorka" variant is never the slab and never goes into the slab cart: samples are ordered on /vzorky.
   const firstVariant: ShopifyProductVariant | undefined = allVariants.find(v => !v.title.toLowerCase().includes(sampleKeyword)) || allVariants[0];
-  const sampleVariant = allVariants.find(v => v.title.toLowerCase().includes(sampleKeyword));
   const images = product.images.edges.map(({ node }) => node.url);
 
   const { marketingHtml, specs: parsedSpecs } = parseShopifyDescription(product.descriptionHtml || '');
@@ -295,7 +295,6 @@ export function shopifyProductToShopProduct(product: ShopifyProduct): ShopProduc
     keywords: getProductSEOContent(product.handle)?.keywords,
     keyBenefits: getProductSEOContent(product.handle)?.keyBenefits,
     shopifyVariantId: firstVariant?.id || '',
-    sampleShopifyVariantId: sampleVariant?.id || undefined,
     scratchResistance: 'Mohs 7+',
     stainResistance: 'Nenasiakavý',
     uvResistance: true,

@@ -28,7 +28,6 @@ import {
   type BundleOption,
   type LightTone,
 } from '../components/ProductDetail';
-import { MAX_SAMPLES } from '../constants';
 import { ActionButton, GoldBand } from '../components/Design';
 import { Toast } from '../components/UI/Toast';
 import { useHeaderLayerOpen } from '../hooks/useHeaderLayerOpen';
@@ -37,7 +36,7 @@ const SITE_URL = import.meta.env.VITE_PUBLIC_SITE_URL ?? 'https://orostone.sk';
 
 export const ShopProductDetail: React.FC = () => {
   const { id } = useParams();
-  const { addItem, isInCart, sampleCount, isSampleInCart, isOpen: isCartOpen } = useCart();
+  const { addItem, isInCart, isOpen: isCartOpen } = useCart();
   const { hasConsented, preferences } = useCookies();
   const { products: allProducts, isLoading: productsLoading } = useShopifyProducts();
 
@@ -76,7 +75,6 @@ export const ShopProductDetail: React.FC = () => {
       return {
         ...shopifyProduct,
         shopifyVariantId: shopifyMatch.shopifyVariantId,
-        sampleShopifyVariantId: shopifyMatch.sampleShopifyVariantId,
         inStock: shopifyMatch.inStock,
       };
     }
@@ -189,20 +187,6 @@ export const ShopProductDetail: React.FC = () => {
     }
   };
 
-  const handleAddSample = () => {
-    if (!product.sampleShopifyVariantId) {
-      setCartError('Vzorka pre tento produkt nie je momentálne dostupná.');
-      return;
-    }
-    if (isSampleInCart(product.id)) return;
-    if (sampleCount >= MAX_SAMPLES) {
-      setCartError(`Dosiahli ste maximum ${MAX_SAMPLES} vzoriek. Odoberte niektorú pred pridaním novej.`);
-      return;
-    }
-    setCartError(null);
-    addItem(product.sampleShopifyVariantId, 1);
-  };
-
   const metaOverride = PRODUCT_META_OVERRIDE[product.id];
   const seoTitle = metaOverride?.title || product.metaTitle || product.seoTitle || `${product.name} | Veľkoformátové platne | Orostone`;
   const seoDescription = metaOverride?.description || product.metaDescription || product.seoDescription || product.description;
@@ -257,9 +241,6 @@ export const ShopProductDetail: React.FC = () => {
         installationAreaM2={installationAreaM2}
         onInstallationToggle={setInstallationSelected}
         onInstallationAreaChange={setInstallationAreaM2}
-        onAddSample={handleAddSample}
-        isSampleInCart={isSampleInCart(product.id)}
-        sampleCount={sampleCount}
         onLightboxChange={setIsLightboxOpen}
         onCtaVisibilityChange={setCtaVisible}
       />

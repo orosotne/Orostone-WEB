@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { m, AnimatePresence } from 'framer-motion';
 import {
-  Check,
   Package,
   FileText,
   MessageSquare,
@@ -12,11 +11,8 @@ import {
   CheckCircle,
   Loader2,
 } from 'lucide-react';
-import { cn } from '../../lib/utils';
-import { MAX_SAMPLES } from '../../constants';
 import type { ShopProduct } from '../../constants';
 import { submitQuote } from '../../services/quotes.service';
-import { useCart } from '../../context/CartContext';
 import { useScrollLock } from '../../hooks/useScrollLock';
 import { trackGA4Event } from '../../services/analytics';
 import { useTurnstile } from '../../hooks/useTurnstile';
@@ -31,9 +27,7 @@ interface ArchitectBlockProps {
 }
 
 export const ArchitectBlock: React.FC<ArchitectBlockProps> = ({ product, tone = 'sand' }) => {
-  const { addItem, sampleCount, isSampleInCart } = useCart();
   const { turnstileRef, turnstileToken, setTurnstileToken } = useTurnstile();
-  const [sampleError, setSampleError] = useState<string | null>(null);
   const [isBimModalOpen, setIsBimModalOpen] = useState(false);
   const [bimEmail, setBimEmail] = useState('');
   const [bimSubmitted, setBimSubmitted] = useState(false);
@@ -84,24 +78,6 @@ export const ArchitectBlock: React.FC<ArchitectBlockProps> = ({ product, tone = 
     setBimSubmitted(true);
   };
 
-  const handleAddSample = () => {
-    if (!product.sampleShopifyVariantId) {
-      setSampleError('Vzorka pre tento produkt nie je momentálne dostupná.');
-      setTimeout(() => setSampleError(null), 5000);
-      return;
-    }
-    if (isSampleInCart(product.id)) return;
-    if (sampleCount >= MAX_SAMPLES) {
-      setSampleError(`Dosiahli ste maximum ${MAX_SAMPLES} vzoriek. Odoberte niektorú pred pridaním novej.`);
-      setTimeout(() => setSampleError(null), 5000);
-      return;
-    }
-    setSampleError(null);
-    addItem(product.sampleShopifyVariantId, 1);
-  };
-
-  const sampleInCart = isSampleInCart(product.id);
-
   return (
     <section className={`py-10 lg:py-16 ${LIGHT_TONE_BG[tone]}`}>
       <Container>
@@ -122,34 +98,11 @@ export const ArchitectBlock: React.FC<ArchitectBlockProps> = ({ product, tone = 
                 <p className="text-sm text-brand-muted mb-6">
                   Objednajte si fyzickú vzorku pre presné posúdenie farby, textúry a povrchu.
                 </p>
-                <button
-                  type="button"
-                  onClick={handleAddSample}
-                  aria-disabled={!product.sampleShopifyVariantId || undefined}
-                  className={cn(
-                    "os-press flex min-h-[48px] items-center gap-3 rounded-[10px] px-6 text-[0.78rem] font-bold uppercase tracking-[0.12em]",
-                    sampleInCart
-                      ? "border border-brand-dark bg-brand-sand text-brand-dark cursor-default"
-                      : !product.sampleShopifyVariantId
-                        ? "border border-brand-line text-brand-muted cursor-not-allowed"
-                        : "bg-brand-dark text-brand-light hover:bg-[#333331]"
-                  )}
-                >
-                  {sampleInCart ? (
-                    <>
-                      <Check size={16} />
-                      Vzorka v košíku
-                    </>
-                  ) : (
-                    <>
-                      <Package size={16} />
-                      Pridať vzorku
-                    </>
-                  )}
-                </button>
-                {sampleError && (
-                  <p className="mt-2 text-xs text-red-600">{sampleError}</p>
-                )}
+                {/* Samples are ordered on /vzorky, never through the slab cart: only that order reaches Alfapureo */}
+                <ActionButton to="/vzorky">
+                  <Package size={16} aria-hidden="true" />
+                  Objednať vzorku
+                </ActionButton>
               </div>
 
               <div className="p-5 lg:p-8">

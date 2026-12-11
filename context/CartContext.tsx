@@ -66,8 +66,6 @@ interface CartContextType {
   getItemQuantity: (productHandle: string) => number;
   
   // Sample (vzorka) helpers
-  sampleCount: number;
-  isSampleInCart: (productHandle: string) => boolean;
   productItems: CartItem[];
   sampleItems: CartItem[];
 }
@@ -136,12 +134,12 @@ function withCartTimeout<T>(fn: () => Promise<T>): Promise<T> {
 
 type CartState = Omit<CartContextType,
   | 'addItem' | 'removeItem' | 'updateQuantity' | 'clearCart' | 'clearError'
-  | 'isInCart' | 'getItemQuantity' | 'isSampleInCart'
+  | 'isInCart' | 'getItemQuantity'
   | 'isOpen' | 'openCart' | 'closeCart' | 'toggleCart'
 >;
 type CartActions = Pick<CartContextType,
   | 'addItem' | 'removeItem' | 'updateQuantity' | 'clearCart' | 'clearError'
-  | 'isInCart' | 'getItemQuantity' | 'isSampleInCart'
+  | 'isInCart' | 'getItemQuantity'
 >;
 type CartUI = Pick<CartContextType, 'isOpen' | 'openCart' | 'closeCart' | 'toggleCart'>;
 
@@ -515,12 +513,6 @@ export const CartProvider: React.FC<CartProviderProps> = ({ children }) => {
     return { productItems: products, sampleItems: samples };
   }, [items]);
 
-  const sampleCount = sampleItems.length;
-
-  const isSampleInCart = useCallback((productHandle: string) => {
-    return sampleItems.some(item => item.productId === productHandle);
-  }, [sampleItems]);
-
   // ------------------------------------------
   // SPLIT CONTEXT VALUES
   // Three separate memos so each context only re-renders its own subscribers.
@@ -532,8 +524,8 @@ export const CartProvider: React.FC<CartProviderProps> = ({ children }) => {
   );
 
   const actionsValue = useMemo<CartActions>(
-    () => ({ addItem, removeItem, updateQuantity, clearCart, clearError, isInCart, getItemQuantity, isSampleInCart }),
-    [addItem, removeItem, updateQuantity, clearCart, clearError, isInCart, getItemQuantity, isSampleInCart]
+    () => ({ addItem, removeItem, updateQuantity, clearCart, clearError, isInCart, getItemQuantity }),
+    [addItem, removeItem, updateQuantity, clearCart, clearError, isInCart, getItemQuantity]
   );
 
   const stateValue = useMemo<CartState>(
@@ -548,7 +540,6 @@ export const CartProvider: React.FC<CartProviderProps> = ({ children }) => {
       totalDiscount,
       subtotalBeforeDiscount,
       appliedDiscountTitles,
-      sampleCount,
       productItems,
       sampleItems,
     }),
@@ -563,7 +554,6 @@ export const CartProvider: React.FC<CartProviderProps> = ({ children }) => {
       totalDiscount,
       subtotalBeforeDiscount,
       appliedDiscountTitles,
-      sampleCount,
       productItems,
       sampleItems,
     ]
