@@ -1,8 +1,11 @@
 name: Sample Status Alert
 
 on:
-  # Každý deň o 5:00 UTC (6:00 / 7:00 SK). Keď objednávka vzoriek nedorazila do Alfapurea alebo
-  # v Alfapureo čaká na odoslanie dlhšie ako 2 pracovné dni, príde e-mail na info@orostone.sk.
+  # Záloha rannej kontroly. Kontrolu spúšťa databáza Supabase o 5:00 UTC (pg_cron,
+  # supabase/migrations/20261211_sample_status_cron.sql), lebo GitHub púšťa naplánované behy
+  # o hodiny neskôr, než je v rozvrhu. Tento beh ostáva, lebo sčervenie, keď funkcia neodpovie 200.
+  # Keď objednávka vzoriek nedorazila do Alfapurea alebo v Alfapureo čaká na odoslanie dlhšie ako
+  # 2 pracovné dni, príde e-mail na info@orostone.sk (ten istý v ten istý deň len raz).
   schedule:
     - cron: '0 5 * * *'
 
