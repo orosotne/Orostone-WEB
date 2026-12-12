@@ -13,7 +13,8 @@
 // Volajúci:
 //   - CRM (crm.orostone.sk/admin/vzorky) s kľúčom SAMPLE_STATUS_KEY v hlavičke
 //     x-sample-status-key → JSON so zoznamom. Kľúč smie len čítať tento prehľad.
-//   - Ranná kontrola .github/workflows/sample-status-alert.yml s tajným kľúčom sb_secret_…
+//   - Ranná kontrola o 5:00 UTC z databázy (pg_cron, supabase/migrations/20261211_sample_status_cron.sql)
+//     a jej záloha .github/workflows/sample-status-alert.yml, obe s tajným kľúčom sb_secret_…
 //     v hlavičke apikey a telom {"alert": true}: keď niektorá objednávka viazne, pošle e-mail
 //     na info@orostone.sk (najviac jeden za deň).
 // Odpoveď je bez osobných údajov (číslo objednávky, dekory, časy, sledovanie GLS); meno
