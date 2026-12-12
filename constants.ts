@@ -161,7 +161,6 @@ export interface ShopProduct {
 
   // Shopify Storefront API
   shopifyVariantId?: string;        // Shopify variant GID pre Cart API
-  sampleShopifyVariantId?: string;  // Shopify variant GID pre vzorku (deposit)
 }
 
 /** Krajina pôvodu: metafield / parsed > pre kategóriu sinterovaný kameň default „CN“. */
@@ -179,8 +178,6 @@ export function resolveCountryOfOrigin(
 // SAMPLE (VZORKA) CONSTANTS
 // ===========================================
 
-/** Same limit as the sample checkout (/vzorky) and the Shopify sample product: 1 to 3 samples per order. */
-export const MAX_SAMPLES = 3;
 export const SAMPLE_VARIANT_KEYWORD = 'Vzorka';  // keyword in variant title to identify samples in cart
 
 // Offline / výpadok Storefront API — snapshot z tvojho Shopify (`npm run sync:shop-fallback`)

@@ -14,7 +14,6 @@ import {
   Loader2,
 } from 'lucide-react';
 import { cn, formatPrice, onIdle, titleCase, withProductName } from '../../lib/utils';
-import { MAX_SAMPLES } from '../../constants';
 import { STOCK_SLAB_DELIVERY_TIMEFRAME } from '../../lib/delivery';
 import type { ShopProduct } from '../../constants';
 import { ShareButton } from '../UI/ShareButton';
@@ -42,9 +41,6 @@ interface HeroSectionProps {
   installationAreaM2: number | null;
   onInstallationToggle: (selected: boolean) => void;
   onInstallationAreaChange: (area: number | null) => void;
-  onAddSample: () => void;
-  isSampleInCart: boolean;
-  sampleCount: number;
   onLightboxChange?: (isOpen: boolean) => void;
   /** Reports whether the add-to-cart buttons are on screen; the mobile sticky bar shows only while they are not */
   onCtaVisibilityChange?: (visible: boolean) => void;
@@ -67,9 +63,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   installationAreaM2,
   onInstallationToggle,
   onInstallationAreaChange,
-  onAddSample,
-  isSampleInCart,
-  sampleCount,
   onLightboxChange,
   onCtaVisibilityChange,
 }) => {
@@ -557,46 +550,14 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 >
                   {addToCartLabel}
                 </button>
-                {!product.sampleShopifyVariantId ? (
-                  <Link
-                    to="/vzorky"
-                    className="os-press flex min-h-[56px] w-full items-center justify-center gap-3 rounded-[10px] border border-brand-dark px-5 text-sm font-semibold uppercase tracking-[0.12em] text-brand-dark hover:bg-brand-dark/5 sm:px-8 sm:tracking-widest"
-                  >
-                    <Package size={18} aria-hidden="true" />
-                    Objednať vzorku zadarmo
-                  </Link>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={onAddSample}
-                    aria-disabled={(!isSampleInCart && sampleCount >= MAX_SAMPLES) || undefined}
-                    className={cn(
-                      "os-press flex min-h-[56px] w-full items-center justify-center gap-3 rounded-[10px] border px-5 text-sm font-semibold uppercase tracking-[0.12em] sm:px-8 sm:tracking-widest",
-                      isSampleInCart
-                        ? "cursor-default border-brand-dark bg-brand-sand text-brand-dark"
-                        : sampleCount >= MAX_SAMPLES
-                          ? "cursor-not-allowed border-brand-line text-brand-muted"
-                          : "border-brand-dark text-brand-dark hover:bg-brand-dark/5"
-                    )}
-                  >
-                    {isSampleInCart ? (
-                      <>
-                        <Check size={18} aria-hidden="true" />
-                        Vzorka v košíku
-                      </>
-                    ) : sampleCount >= MAX_SAMPLES ? (
-                      <>
-                        <Package size={18} aria-hidden="true" />
-                        Maximum vzoriek ({MAX_SAMPLES})
-                      </>
-                    ) : (
-                      <>
-                        <Package size={18} aria-hidden="true" />
-                        Pridať vzorku
-                      </>
-                    )}
-                  </button>
-                )}
+                {/* Samples are ordered on /vzorky, never through the slab cart: only that order reaches Alfapureo */}
+                <Link
+                  to="/vzorky"
+                  className="os-press flex min-h-[56px] w-full items-center justify-center gap-3 rounded-[10px] border border-brand-dark px-5 text-sm font-semibold uppercase tracking-[0.12em] text-brand-dark hover:bg-brand-dark/5 sm:px-8 sm:tracking-widest"
+                >
+                  <Package size={18} aria-hidden="true" />
+                  Objednať vzorku zadarmo
+                </Link>
               </div>
 
               <div className="order-[13] space-y-3 text-sm text-brand-muted lg:order-[12]">
